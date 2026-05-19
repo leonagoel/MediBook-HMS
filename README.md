@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="medibook_banner.png" alt="MediBook HMS Banner" width="100%"/>
+<img src="medibook_banner.svg" alt="MediBook HMS Banner" width="100%"/>
 
 ### *Where Care Meets Code — Hospital Management, Engineered with Precision*
 
