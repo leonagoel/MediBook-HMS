@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% block title %}Find a Doctor — MediBook{% endblock %}
+{% block page_title %}Find a Doctor{% endblock %}
+{% block page_subtitle %}Browse available specialists and book your appointment{% endblock %}
+
+{% block content %}
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px;">
+    {% for item in doctors_with_slots %}
+    {% with doctor=item.doctor count=item.available_slots %}
+    <div style="background:#fff;border-radius:20px;border:1.5px solid #e9ecef;padding:28px;transition:all 0.25s;cursor:pointer;"
+         onmouseover="this.style.borderColor='#0f766e';this.style.boxShadow='0 8px 30px rgba(15,118,110,0.1)';this.style.transform='translateY(-3px)'"
+         onmouseout="this.style.borderColor='#e9ecef';this.style.boxShadow='none';this.style.transform='translateY(0)'">
+
+        <!-- Avatar + name -->
+        <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px;">
+            <div class="avatar" style="width:52px;height:52px;background:linear-gradient(135deg,#0f766e,#14b8a6);color:#fff;font-size:1rem;font-family:'Syne',sans-serif;">
+                {{ doctor.first_name|first|upper }}{{ doctor.last_name|first|upper }}
+            </div>
+            <div>
+                <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;color:#212529;">Dr. {{ doctor.get_full_name_display }}</div>
+                <div style="font-size:0.8rem;color:#0f766e;font-weight:600;">{{ doctor.specialization|default:"General Practitioner" }}</div>
+            </div>
+        </div>
+
+        <div style="height:1px;background:#f1f3f5;margin-bottom:16px;"></div>
+
+        <!-- Availability badge -->
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+                {% if count > 0 %}
+                <div style="width:8px;height:8px;background:#10b981;border-radius:50%;animation:pulseSoft 2s ease-in-out infinite;"></div>
+                <span style="font-size:0.8rem;color:#065f46;font-weight:600;">{{ count }} slot{{ count|pluralize }} available</span>
+                {% else %}
+                <div style="width:8px;height:8px;background:#d1d5db;border-radius:50%;"></div>
+                <span style="font-size:0.8rem;color:#9ca3af;font-weight:600;">No slots available</span>
+                {% endif %}
+            </div>
+            {% if doctor.phone %}
+            <span style="font-size:0.75rem;color:#adb5bd;">{{ doctor.phone }}</span>
+            {% endif %}
+        </div>
+
+        {% if count > 0 %}
+        <a href="/availability/doctor/{{ doctor.id }}/slots/"
+           style="display:block;width:100%;padding:11px;background:#0f766e;color:#fff;text-align:center;border-radius:10px;font-weight:600;font-size:0.875rem;text-decoration:none;transition:all 0.2s;"
+           onmouseover="this.style.background='#0d9488'" onmouseout="this.style.background='#0f766e'">
+            View & Book Slots
+        </a>
+        {% else %}
+        <div style="width:100%;padding:11px;background:#f3f4f6;color:#9ca3af;text-align:center;border-radius:10px;font-weight:600;font-size:0.875rem;">
+            No Availability
+        </div>
+        {% endif %}
+    </div>
+    {% endwith %}
+    {% empty %}
+    <div style="grid-column:1/-1;text-align:center;padding:60px 0;color:#adb5bd;">
+        <svg width="56" height="56" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="margin:0 auto 16px;display:block;"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <p style="font-size:1rem;font-weight:600;color:#6c757d;">No doctors registered yet</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

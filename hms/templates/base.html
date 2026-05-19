@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}MediBook — Hospital Management{% endblock %}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'display': ['Syne', 'sans-serif'],
+                        'body': ['DM Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        mint: {
+                            50: '#f0fdf9',
+                            100: '#ccfbef',
+                            200: '#99f6e0',
+                            300: '#5eead4',
+                            400: '#2dd4bf',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        charcoal: {
+                            50: '#f8f9fa',
+                            100: '#f1f3f5',
+                            200: '#e9ecef',
+                            300: '#dee2e6',
+                            400: '#ced4da',
+                            500: '#adb5bd',
+                            600: '#6c757d',
+                            700: '#495057',
+                            800: '#343a40',
+                            900: '#212529',
+                        }
+                    },
+                    animation: {
+                        'fade-up': 'fadeUp 0.5s ease forwards',
+                        'slide-in': 'slideIn 0.4s ease forwards',
+                        'pulse-soft': 'pulseSoft 2s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(16px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        slideIn: {
+                            '0%': { opacity: '0', transform: 'translateX(-12px)' },
+                            '100%': { opacity: '1', transform: 'translateX(0)' },
+                        },
+                        pulseSoft: {
+                            '0%, 100%': { opacity: '1' },
+                            '50%': { opacity: '0.6' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { font-family: 'DM Sans', sans-serif; }
+        h1, h2, h3, h4, .font-display { font-family: 'Syne', sans-serif; }
+
+        body {
+            background: #f8f9fa;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            background: linear-gradient(160deg, #0f766e 0%, #134e4a 100%);
+            min-height: 100vh;
+            position: fixed;
+            left: 0; top: 0; bottom: 0;
+            width: 260px;
+            z-index: 40;
+        }
+
+        .sidebar-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 20px;
+            border-radius: 10px;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin: 2px 0;
+        }
+        .sidebar-link:hover, .sidebar-link.active {
+            background: rgba(255,255,255,0.12);
+            color: #fff;
+        }
+        .sidebar-link svg { flex-shrink: 0; }
+
+        .main-content {
+            margin-left: 260px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: #fff;
+            border-bottom: 1px solid #e9ecef;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            padding: 0 32px;
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .stat-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid #e9ecef;
+            transition: all 0.2s;
+        }
+        .stat-card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            transform: translateY(-2px);
+        }
+
+        .badge-available {
+            background: #d1fae5; color: #065f46;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-booked {
+            background: #fee2e2; color: #991b1b;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .badge-expired {
+            background: #f3f4f6; color: #6b7280;
+            padding: 3px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+
+        .btn-primary {
+            background: #0f766e;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary:hover { background: #0d9488; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(15,118,110,0.3); }
+
+        .btn-danger {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-danger:hover { background: #fecaca; }
+
+        .form-input {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1.5px solid #dee2e6;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            background: #fff;
+            color: #212529;
+        }
+        .form-input:focus {
+            outline: none;
+            border-color: #0f766e;
+            box-shadow: 0 0 0 3px rgba(15,118,110,0.1);
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            border: 1px solid #e9ecef;
+            padding: 24px;
+        }
+
+        .slot-row {
+            display: flex;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid #f1f3f5;
+            gap: 16px;
+        }
+        .slot-row:last-child { border-bottom: none; }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            font-size: 0.875rem;
+            margin-bottom: 16px;
+        }
+        .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; }
+        .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
+        .alert-info { background: #dbeafe; color: #1e40af; border: 1px solid #bfdbfe; }
+
+        .avatar {
+            width: 40px; height: 40px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem;
+            font-family: 'Syne', sans-serif;
+        }
+
+        .page-enter { animation: fadeUp 0.4s ease forwards; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f3f5; }
+        ::-webkit-scrollbar-thumb { background: #ced4da; border-radius: 3px; }
+
+        @media (max-width: 768px) {
+            .sidebar { display: none; }
+            .main-content { margin-left: 0; }
+        }
+    </style>
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div style="padding: 24px 20px 20px;">
+            <div style="display:flex; align-items:center; gap:10px; margin-bottom:32px;">
+                <div style="width:36px;height:36px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;">
+                    <svg width="20" height="20" fill="none" stroke="white" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                    </svg>
+                </div>
+                <span style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.2rem;color:#fff;">MediBook</span>
+            </div>
+
+            <!-- User info -->
+            <div style="background:rgba(255,255,255,0.1);border-radius:12px;padding:14px;margin-bottom:24px;">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar" style="background:rgba(255,255,255,0.2);color:#fff;font-size:0.875rem;">
+                        {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                    </div>
+                    <div>
+                        <div style="font-family:'Syne',sans-serif;font-weight:600;color:#fff;font-size:0.875rem;line-height:1.2;">
+                            {% if user.is_doctor %}Dr. {% endif %}{{ user.get_full_name_display }}
+                        </div>
+                        <div style="font-size:0.75rem;color:rgba(255,255,255,0.6);">
+                            {% if user.is_doctor %}{{ user.specialization|default:"Doctor" }}{% else %}Patient{% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Nav links -->
+            <nav>
+                <div style="font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:0.08em;text-transform:uppercase;padding:0 8px;margin-bottom:8px;">Main</div>
+
+                <a href="/dashboard/" class="sidebar-link {% if request.path == '/dashboard/' %}active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2H5a2 2 0 00-2-2z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5a2 2 0 012-2h4a2 2 0 012 2v2H8V5z"/></svg>
+                    Dashboard
+                </a>
+
+                {% if user.is_doctor %}
+                <a href="/availability/manage/" class="sidebar-link {% if '/availability/' in request.path %}active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" ry="2" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/></svg>
+                    My Availability
+                </a>
+                {% endif %}
+
+                {% if user.is_patient %}
+                <a href="/availability/doctors/" class="sidebar-link {% if '/availability/' in request.path %}active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M23 21v-2a4 4 0 00-3-3.87"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 3.13a4 4 0 010 7.75"/></svg>
+                    Find Doctors
+                </a>
+                <a href="/bookings/my/" class="sidebar-link {% if '/bookings/' in request.path %}active{% endif %}">
+                    <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1" ry="1" stroke-width="2"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6M9 16h4"/></svg>
+                    My Appointments
+                </a>
+                {% endif %}
+
+                <div style="font-size:0.7rem;font-weight:600;color:rgba(255,255,255,0.4);letter-spacing:0.08em;text-transform:uppercase;padding:0 8px;margin:16px 0 8px;">Integrations</div>
+
+                {% if not user.google_calendar_connected %}
+                <a href="/calendar/connect/" class="sidebar-link">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="4" width="18" height="18" rx="2" stroke-width="2"/><line x1="16" y1="2" x2="16" y2="6" stroke-width="2" stroke-linecap="round"/><line x1="8" y1="2" x2="8" y2="6" stroke-width="2" stroke-linecap="round"/><line x1="3" y1="10" x2="21" y2="10" stroke-width="2"/></svg>
+                    Connect Calendar
+                </a>
+                {% else %}
+                <div class="sidebar-link" style="cursor:default;">
+                    <svg width="18" height="18" fill="none" stroke="#4ade80" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    <span style="color:rgba(255,255,255,0.7);">Calendar Connected</span>
+                </div>
+                {% endif %}
+            </nav>
+        </div>
+
+        <!-- Logout at bottom -->
+        <div style="position:absolute;bottom:0;left:0;right:0;padding:20px;">
+            <a href="/accounts/logout/" class="sidebar-link" style="background:rgba(239,68,68,0.15);color:rgba(255,255,255,0.8);">
+                <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                Sign Out
+            </a>
+        </div>
+    </aside>
+
+    <!-- Main content -->
+    <div class="main-content">
+        <!-- Topbar -->
+        <div class="topbar">
+            <div style="flex:1;">
+                <h1 style="font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;color:#212529;">{% block page_title %}Dashboard{% endblock %}</h1>
+                <p style="font-size:0.75rem;color:#6c757d;margin-top:1px;">{% block page_subtitle %}{% endblock %}</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;">
+                <div style="font-size:0.8rem;color:#6c757d;">{{ user.email }}</div>
+                <div class="avatar" style="background:#e9ecef;color:#495057;font-size:0.75rem;">
+                    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                </div>
+            </div>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+        <div style="padding: 16px 32px 0;">
+            {% for message in messages %}
+            <div class="alert {% if message.tags == 'error' %}alert-error{% elif message.tags == 'success' %}alert-success{% else %}alert-info{% endif %}">
+                {{ message }}
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Page content -->
+        <div style="padding: 28px 32px;" class="page-enter">
+            {% block content %}{% endblock %}
+        </div>
+    </div>
+
+    {% else %}
+    {% block auth_content %}{% endblock %}
+    {% endif %}
+
+    <script>
+        // Auto-dismiss alerts
+        setTimeout(() => {
+            document.querySelectorAll('.alert').forEach(el => {
+                el.style.transition = 'opacity 0.4s';
+                el.style.opacity = '0';
+                setTimeout(() => el.remove(), 400);
+            });
+        }, 4000);
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
